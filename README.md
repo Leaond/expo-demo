@@ -1,56 +1,48 @@
-# Welcome to your Expo app 👋
+原生ReactNative和使用expo开发的区别？
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+安装ios和Android模拟器
+ios模拟器
+Xcode只能在macos上安装，windows用户无法安装，使用windows用户只能用iphone真机开发
+同时推荐安装“oh my zsh”增强命令行插件 ohmyz.sh 安装后mac的命令行更好用
+![alt text](image.png)
+安装Homebrew，这个工具是用来安装macos上的各种命令行工具的，类似于ubunt上面的apt命令
+安装watchman，用来监听文件更改
 
-## Get started
+安卓模拟器
+需要安装 Android studio（https://developer.android.google.cn/?hl=zh-cn）
+最好确保全程安全上网，避免在安装模拟器的时候卡主
+安装完成后启动，选择 SDK manager
+![alt text](image-1.png)
+可以查看安卓模拟器以及sdk 工具
+![alt text](image-2.png)
+![alt text](image-3.png)
+配置环境变量,配置完成后必须重启
 
-1. Install dependencies
+检查环境
+![alt text](image-4.png)
 
-   ```bash
-   npm install
-   ```
+查看设备
+![alt text](image-5.png)
 
-2. Start the app
+查看虚拟设备
+启动虚拟设备
 
-   ```bash
-   npx expo start
-   ```
+启动项目
+按住a，等待expo go安装完成
+预览
 
-In the output, you'll find options to open the app in a
+建议直接使用macos开发，安装ios模拟器，方便简单直接
+Android厂商因为都有各家的定制开发魔改，导致模拟器的效果跟实际上可能有差别，
+同时安卓模拟器非常吃内存和电脑配置，使用体验比较差，建议直接使用真机开发
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+快捷指令
+![alt text](image-6.png)
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+rn中的样式不是css而是js对象，设置样式都是对象属性，可以设置行内样式
+多个样式时，后面的会把前面的杨师傅改掉
 
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
-
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+hook
+usestate
+useEffect
+usereducer
+usecontext
