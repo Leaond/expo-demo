@@ -1,9 +1,16 @@
+import type { QueryParams } from "@/utils/request";
 import { get } from "@/utils/request";
-import { useEffect, useReducer } from "react";
-import type { CourseListResponse } from "../types";
+import { useCallback, useEffect, useReducer } from "react";
 
-const initialState = {
-  data: {},
+// 定义state：data 是接口返回体中的 data 字段，请求成功前为 null
+interface FetchState<TData> {
+  data: TData | null;
+  loading: boolean;
+  error: boolean;
+}
+
+const initialState: FetchState<never> = {
+  data: null,
   loading: true,
   error: false,
 };
@@ -14,27 +21,36 @@ const FETCH_ERROR = "FETCH_ERROR";
 const SET_DATA = "SET_DATA";
 const RELOAD_START = "RELOAD_START";
 
-// 定义reducer函数
-const reducer = (state: any, actions: any) => {
-  switch (actions.type) {
+type FetchAction<TData> =
+  | { type: typeof FETCH_SUCCESS; payload: TData }
+  | { type: typeof FETCH_ERROR }
+  | { type: typeof SET_DATA; payload: TData }
+  | { type: typeof RELOAD_START };
+
+// 定义reducer函数：泛型函数，调用处再收敛成具体的 TData 类型
+const reducer = <TData>(
+  state: FetchState<TData>,
+  action: FetchAction<TData>,
+): FetchState<TData> => {
+  switch (action.type) {
     case FETCH_SUCCESS:
       return {
         ...state,
         loading: false,
         error: false,
-        data: actions.payload,
+        data: action.payload,
       };
     case FETCH_ERROR:
+      // 保留上一次的数据，避免错误态把 data 覆盖成 undefined
       return {
         ...state,
         loading: false,
         error: true,
-        data: actions.payload,
       };
     case SET_DATA:
       return {
         ...state,
-        data: actions.payload,
+        data: action.payload,
       };
     case RELOAD_START:
       return {
@@ -47,31 +63,52 @@ const reducer = (state: any, actions: any) => {
   }
 };
 
-const useReducerFetchData = (url: string, params: any) => {
-  // 使用reducer初始化
-  const [state, dispatch] = useReducer(reducer, initialState);
+/**
+ * 请求接口并把返回体的 data 字段作为 state.data
+ *
+ * @example
+ * const { data, loading, error } = useReducerFetchData<CourseListResponse>("/search", { q });
+ * // data 的类型是 CourseListResponse["data"] | null
+ */
+const useReducerFetchData = <TResponse extends { data: unknown }>(
+  url: string,
+  params?: QueryParams,
+) => {
+  type TData = TResponse["data"];
 
-  // 请求接口
-  const fetchData = async () => {
+  const [state, dispatch] = useReducer(
+    reducer as (
+      state: FetchState<TData>,
+      action: FetchAction<TData>,
+    ) => FetchState<TData>,
+    initialState as FetchState<TData>,
+  );
+
+  // params 是对象字面量，用序列化后的值做依赖，避免每次渲染都重复请求
+  const paramsKey = JSON.stringify(params ?? {});
+
+  const fetchData = useCallback(async () => {
     try {
-      const { data } = await get<CourseListResponse>(url, params);
-      dispatch({ type: FETCH_SUCCESS, payload: data });
-    } catch {
+      const response = await get<TResponse>(url, params);
+      dispatch({ type: FETCH_SUCCESS, payload: response.data });
+    } catch (err) {
+      console.warn("useReducerFetchData failed:", err);
       dispatch({ type: FETCH_ERROR });
     }
-  };
+  }, [url, paramsKey]);
 
-  const onReload = () => {
+  const onReload = useCallback(() => {
     dispatch({ type: RELOAD_START });
-  };
+    void fetchData();
+  }, [fetchData]);
 
-  const setData = (data: any) => {
+  const setData = useCallback((data: TData) => {
     dispatch({ type: SET_DATA, payload: data });
-  };
+  }, []);
 
   useEffect(() => {
-    fetchData();
-  }, [url, JSON.stringify(params)]);
+    void fetchData();
+  }, [fetchData]);
 
   return {
     ...state,

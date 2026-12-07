@@ -4,12 +4,14 @@ import { useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 // import useFetchData from "../../hooks/useFetchData";
 import useReducerFetchData from "../../hooks/useReducerFetchData";
+import type { CourseListResponse } from "../../types";
 
 export default function Index() {
   const [inputvalue, setInputValue] = useState("");
-  const { data, onReload, loading, error } = useReducerFetchData("/search", {
-    q: inputvalue,
-  });
+  const { data, onReload, loading, error } =
+    useReducerFetchData<CourseListResponse>("/search", {
+      q: inputvalue,
+    });
 
   if (loading) {
     return <Loading />;
@@ -26,7 +28,7 @@ export default function Index() {
         onChangeText={(value) => setInputValue(value)}
         style={styles.input}
       />
-      {data.map((item) => (
+      {data?.courses.map((item) => (
         <Text key={item.name}>{item.name}</Text>
       ))}
       <Text>测试数据1</Text>
