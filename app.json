@@ -7,7 +7,8 @@
     "scheme": "expodemo",
     "userInterfaceStyle": "automatic",
     "android": {
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.anonymous.expodemo"
     },
     "web": {
       "output": "server"
@@ -19,7 +20,8 @@
         {
           "backgroundColor": "#208AEF"
         }
-      ]
+      ],
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true,
