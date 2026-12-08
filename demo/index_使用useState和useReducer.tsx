@@ -3,8 +3,8 @@ import { NetworkError } from "@/components/shared/NetworkError";
 import { useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 // import useFetchData from "../../hooks/useFetchData";
-import useReducerFetchData from "../../hooks/useReducerFetchData";
-import type { CourseListResponse } from "../../types";
+import useReducerFetchData from "../hooks/useReducerFetchData";
+import type { CourseListResponse } from "../types";
 
 export default function Index() {
   const [inputvalue, setInputValue] = useState("");

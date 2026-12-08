@@ -1,6 +1,6 @@
-import { get } from "@/utils/request";
 import { useEffect, useState } from "react";
 import type { Course, CourseListResponse } from "../types";
+import { get } from "../utils/request";
 
 const useFetchData = (url: string, params: {} = {}) => {
   const [data, setData] = useState<Course[]>([]);

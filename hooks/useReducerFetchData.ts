@@ -1,6 +1,6 @@
-import type { QueryParams } from "@/utils/request";
-import { get } from "@/utils/request";
 import { useCallback, useEffect, useReducer } from "react";
+import type { QueryParams } from "../utils/request";
+import { get } from "../utils/request";
 
 // 定义state：data 是接口返回体中的 data 字段，请求成功前为 null
 interface FetchState<TData> {
