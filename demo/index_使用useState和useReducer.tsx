@@ -1,24 +1,23 @@
-import { Loading } from "@/components/shared/Loading";
-import { NetworkError } from "@/components/shared/NetworkError";
-import { useState } from "react";
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import { Loading } from '@/components/shared/Loading'
+import { NetworkError } from '@/components/shared/NetworkError'
+import { useState } from 'react'
+import { StyleSheet, Text, TextInput, View } from 'react-native'
 // import useFetchData from "../../hooks/useFetchData";
-import useReducerFetchData from "../hooks/useReducerFetchData";
-import type { CourseListResponse } from "../types";
+import useReducerFetchData from '../hooks/useReducerFetchData'
+import type { CourseListResponse } from '../types'
 
 export default function Index() {
-  const [inputvalue, setInputValue] = useState("");
-  const { data, onReload, loading, error } =
-    useReducerFetchData<CourseListResponse>("/search", {
-      q: inputvalue,
-    });
+  const [inputvalue, setInputValue] = useState('')
+  const { data, onReload, loading, error } = useReducerFetchData<CourseListResponse>('/search', {
+    q: inputvalue,
+  })
 
   if (loading) {
-    return <Loading />;
+    return <Loading />
   }
 
   if (error) {
-    return <NetworkError title="" onReload={onReload} />;
+    return <NetworkError title="" onReload={onReload} />
   }
   return (
     <View style={styles.container}>
@@ -33,7 +32,7 @@ export default function Index() {
       ))}
       <Text>测试数据1</Text>
     </View>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -45,7 +44,7 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-});
+})
