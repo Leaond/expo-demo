@@ -55,9 +55,7 @@ export default function TabLayout() {
         headerRight: () => (
           <>
             <HeaderButton name="magnifier" href="/search" style={styles.headerRight}></HeaderButton>
-            ,
             <HeaderButton name="options" href="/settings" style={styles.headerRight}></HeaderButton>
-            ,
           </>
         ),
       }}
