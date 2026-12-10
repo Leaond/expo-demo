@@ -1,6 +1,6 @@
 import type { QueryParams } from '@/utils/request'
 import { get } from '@/utils/request'
-import { useCallback, useEffect, useReducer } from 'react'
+import { useCallback, useEffect, useReducer, useState } from 'react'
 
 // 定义state：data 是接口返回体中的 data 字段，请求成功前为 null
 interface FetchState<TData> {
@@ -76,6 +76,8 @@ const useReducerFetchData = <TResponse extends { data: unknown }>(
 ) => {
   type TData = TResponse['data']
 
+  const [refreshing, setRefreshing] = useState(false)
+
   const [state, dispatch] = useReducer(
     reducer as (state: FetchState<TData>, action: FetchAction<TData>) => FetchState<TData>,
     initialState as FetchState<TData>,
@@ -99,6 +101,12 @@ const useReducerFetchData = <TResponse extends { data: unknown }>(
     void fetchData()
   }, [fetchData])
 
+  const onRefresh = async () => {
+    setRefreshing(true)
+    await fetchData()
+    setRefreshing(false)
+  }
+
   const setData = useCallback((data: TData) => {
     dispatch({ type: SET_DATA, payload: data })
   }, [])
@@ -111,6 +119,8 @@ const useReducerFetchData = <TResponse extends { data: unknown }>(
     ...state,
     setData,
     onReload,
+    refreshing,
+    onRefresh,
   }
 }
 
