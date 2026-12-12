@@ -41,3 +41,24 @@ export interface HomeResponse {
     introductoryCourses: Course[]
   }
 }
+
+export interface Article {
+  id: number
+  createdAt: string
+  updatedAt: string
+  title: string
+}
+
+/** 文章列表接口 GET /articles 的返回体 */
+export interface ArticleListResponse {
+  status: boolean
+  message: string
+  data: {
+    articles: Article[]
+    pagination: {
+      page: number
+      limit: number
+      total: number
+    }
+  }
+}

@@ -1,16 +1,16 @@
+import { get } from '@/utils/request'
 import { useEffect, useState } from 'react'
-import { get } from '../src/utils/request'
-import type { Course, CourseListResponse } from '../types'
+import type { ArticleListResponse } from '../types'
 
 const useFetchData = (url: string, params: {} = {}) => {
-  const [data, setData] = useState<Course[]>([])
+  const [data, setData] = useState<ArticleListResponse['data'] | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
 
   const fetchData = async () => {
     try {
-      const { data } = await get<CourseListResponse>('/search', params)
-      setData(data.courses)
+      const { data } = await get<ArticleListResponse>(url, params)
+      setData(data)
     } catch {
       setError(true)
     } finally {
