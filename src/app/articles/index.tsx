@@ -1,87 +1,109 @@
+import ListFooter from '@/components/shared/ListFooter'
+import { Loading } from '@/components/shared/Loading'
+import { NetworkError } from '@/components/shared/NetworkError'
 import NoData from '@/components/shared/NoData'
-import useFetchData from '@/hooks/useFetchData'
+import useLoadMore from '@/hooks/useLoadMore'
 import type { Article } from '@/types'
 import { Image } from 'expo-image'
 import { Link } from 'expo-router'
-import { useEffect, useRef, useState } from 'react'
+import { memo } from 'react'
+import type { ListRenderItem } from 'react-native'
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native'
 
 const LIMIT = 15
+// 静态资源在模块顶层解析一次，避免每条列表项渲染时重复 require
+const logo: number = require('@/assets/favicon-48.png')
 
 export default function Index() {
-  const [page, setPage] = useState(1)
-  const [renderData, setRenderData] = useState<Article[]>([])
-  const [hasMore, setHasMore] = useState(true)
-  const lockedRef = useRef(false)
-  const [refreshing, setRefreshing] = useState(false)
-
-  const { data, loading, reload } = useFetchData('/articles', {
-    page,
+  const {
+    data,
+    loading,
+    refreshing,
+    loadingMore,
+    error,
+    loadMoreError,
+    hasMore,
+    reload,
+    refresh,
+    onEndReached,
+  } = useLoadMore<Article, 'articles'>({
+    url: '/articles',
+    key: 'articles',
     limit: LIMIT,
   })
 
-  const onEndReached = () => {
-    if (loading || lockedRef.current || !hasMore) return
-    lockedRef.current = true
-    setPage((prePage) => prePage + 1)
-  }
-  const onRefresh = () => {
-    if (refreshing) return
-    setRefreshing(true)
-    setPage(1) // 已是 1 时不触发请求，靠下面的 reload 兜底
-    setHasMore(true)
-    lockedRef.current = false // 重置触底锁
-    reload()
-  }
-  // 请求结束（成功或失败）都关掉下拉动画，不再依赖 data 是否变化
-  useEffect(() => {
-    if (!loading) setRefreshing(false)
-  }, [loading])
-
-  useEffect(() => {
-    setRefreshing(false)
-    if (!data) return
-    const articles = data.articles ?? []
-
-    setRenderData((prev) => {
-      const seen = new Set(prev.map((item) => item.id))
-      return [...prev, ...articles.filter((item) => !seen.has(item.id))]
-    })
-    setHasMore(articles.length === LIMIT)
-    lockedRef.current = false
-  }, [data])
-
-  const renderItem = ({ item, index }: { item: Article; index: number }) => {
-    const Logo = require('@/assets/favicon-48.png')
-    return (
-      <Link asChild href={{ pathname: '/articles/[id]', params: { id: item.id } }}>
-        <Pressable>
-          <View style={styles.container}>
-            <Image style={styles.avatar} source={Logo}></Image>
-            <View style={styles.textWrapper}>
-              <Text style={styles.title}>{item.title}</Text>
-              <Text style={styles.time}>{item.updatedAt}</Text>
-            </View>
-          </View>
-        </Pressable>
-      </Link>
-    )
-  }
   return (
     <FlatList
       style={styles.flatlist}
       contentContainerStyle={styles.listContent}
-      data={renderData}
-      renderItem={renderItem}
-      keyExtractor={(item) => String(item.id)}
-      ItemSeparatorComponent={() => <View style={styles.separator} />}
+      data={data}
+      renderItem={renderArticle}
+      keyExtractor={keyExtractor}
+      ItemSeparatorComponent={ArticleSeparator}
       onEndReached={onEndReached}
       onEndReachedThreshold={0.1}
-      ListEmptyComponent={() => <NoData tips="没有新的通知" />}
-      onRefresh={onRefresh}
+      ListEmptyComponent={<ListEmpty loading={loading} error={error} onReload={reload} />}
+      ListFooterComponent={
+        <ListFooter
+          count={data.length}
+          hasMore={hasMore}
+          loadingMore={loadingMore}
+          loadMoreError={loadMoreError}
+          refreshError={error}
+          onRetryLoadMore={onEndReached}
+          onRetryRefresh={refresh}
+        />
+      }
+      onRefresh={refresh}
       refreshing={refreshing}
-    ></FlatList>
+    />
   )
+}
+
+const ArticleItem = memo(function ArticleItem({ article }: { article: Article }) {
+  return (
+    <Link asChild href={{ pathname: '/articles/[id]', params: { id: article.id } }}>
+      <Pressable style={({ pressed }) => (pressed ? styles.itemPressed : undefined)}>
+        <View style={styles.container}>
+          <Image style={styles.avatar} source={logo} />
+          <View style={styles.textWrapper}>
+            <Text style={styles.title}>{article.title}</Text>
+            <Text style={styles.time}>{article.updatedAt}</Text>
+          </View>
+        </View>
+      </Pressable>
+    </Link>
+  )
+})
+
+const renderArticle: ListRenderItem<Article> = ({ item }) => <ArticleItem article={item} />
+
+const keyExtractor = (item: Article) => String(item.id)
+
+function ArticleSeparator() {
+  return <View style={styles.separator} />
+}
+
+function ListEmpty({
+  loading,
+  error,
+  onReload,
+}: {
+  loading: boolean
+  error: string | null
+  onReload: () => void
+}) {
+  if (loading) {
+    return (
+      <View style={styles.stateWrapper}>
+        <Loading />
+      </View>
+    )
+  }
+  if (error) {
+    return <NetworkError title={error} onReload={onReload} />
+  }
+  return <NoData tips="暂无文章" />
 }
 
 const styles = StyleSheet.create({
@@ -95,6 +117,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     padding: 10,
   },
+  itemPressed: {
+    opacity: 0.6,
+  },
   avatar: {
     width: 30,
     height: 30,
@@ -107,10 +132,15 @@ const styles = StyleSheet.create({
     marginLeft: 15,
   },
   time: {
-    fontWeight: 300,
+    fontWeight: '300',
     color: 'gray',
     textAlign: 'right',
     marginTop: 10,
   },
   separator: { height: 1, backgroundColor: '#eee' },
+  stateWrapper: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 })
