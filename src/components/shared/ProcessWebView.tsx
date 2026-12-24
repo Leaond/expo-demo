@@ -29,7 +29,11 @@ export default function ProcessWebView(props: WebViewProps) {
         onLoadProgress={({ nativeEvent }) => {
           setProgress(nativeEvent.progress)
         }}
-        renderLoading={() => <Loading />}
+        renderLoading={() => (
+          <View style={styles.loadingContainer}>
+            <Loading />
+          </View>
+        )}
         {...props}
       />
     </View>
@@ -54,5 +58,15 @@ const styles = StyleSheet.create({
     height: '100%',
     backgroundColor: '#208AEF',
     borderRadius: 2,
+  },
+  loadingContainer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#fff',
   },
 })
