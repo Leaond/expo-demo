@@ -1,3 +1,4 @@
+import type { QueryParams } from '@/utils/request'
 import { get } from '@/utils/request'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
@@ -15,6 +16,8 @@ export interface UseLoadMoreOptions<K extends string> {
   url: string
   key: K
   limit: number
+  /** 额外查询参数（如分类 id），会与 page / limit 一起传给接口 */
+  params?: QueryParams
 }
 
 export interface UseLoadMoreResult<T> {
@@ -57,6 +60,7 @@ export default function useLoadMore<T extends { id: number }, K extends string =
   url,
   key,
   limit,
+  params,
 }: UseLoadMoreOptions<K>): UseLoadMoreResult<T> {
   const [data, setData] = useState<T[]>([])
   const [loading, setLoading] = useState(true)
@@ -69,6 +73,11 @@ export default function useLoadMore<T extends { id: number }, K extends string =
   const pageRef = useRef(1)
   const lockedRef = useRef(false)
   const controllerRef = useRef<AbortController | null>(null)
+
+  // params 通常是对象字面量，用序列化后的值做依赖，避免每次渲染都重复请求
+  const queryParams = params ?? {}
+  const paramsKey = JSON.stringify(queryParams)
+  const paramsKeyRef = useRef(paramsKey)
 
   const loadFirstPage = useCallback(
     async (isRefresh: boolean) => {
@@ -85,7 +94,7 @@ export default function useLoadMore<T extends { id: number }, K extends string =
       try {
         const { data: resData } = await get<ListResponse<T, K>>(
           url,
-          { page: 1, limit },
+          { ...queryParams, page: 1, limit },
           { signal: controller.signal },
         )
         const list = resData[key] ?? []
@@ -105,17 +114,24 @@ export default function useLoadMore<T extends { id: number }, K extends string =
         }
       }
     },
-    [url, key, limit],
+    [url, key, limit, paramsKey],
   )
 
   useEffect(() => {
+    // 查询参数变化时清空上一个参数的列表，避免旧数据残留
+    if (paramsKeyRef.current !== paramsKey) {
+      paramsKeyRef.current = paramsKey
+      setData([])
+      pageRef.current = 1
+      setHasMore(true)
+    }
     void loadFirstPage(false)
     return () => {
       controllerRef.current?.abort()
       controllerRef.current = null
       lockedRef.current = false
     }
-  }, [loadFirstPage])
+  }, [loadFirstPage, paramsKey])
 
   const refresh = useCallback(() => {
     if (refreshing) return
@@ -140,7 +156,7 @@ export default function useLoadMore<T extends { id: number }, K extends string =
     try {
       const { data: resData } = await get<ListResponse<T, K>>(
         url,
-        { page: nextPage, limit },
+        { ...queryParams, page: nextPage, limit },
         { signal: controller.signal },
       )
       const list = resData[key] ?? []
@@ -167,7 +183,7 @@ export default function useLoadMore<T extends { id: number }, K extends string =
         setLoadingMore(false)
       }
     }
-  }, [url, key, limit, hasMore])
+  }, [url, key, limit, paramsKey, hasMore])
 
   const onEndReached = useCallback(() => {
     void loadMore()

@@ -62,3 +62,11 @@ export interface ArticleListResponse {
     }
   }
 }
+
+export interface CategoriesResponse {
+  status: boolean
+  message: string
+  data: {
+    categories: CourseCategory[]
+  }
+}
