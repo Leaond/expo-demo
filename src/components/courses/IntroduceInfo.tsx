@@ -2,21 +2,15 @@ import type { Course } from '@/types'
 import { resolveImageUrl } from '@/utils'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { Image } from 'expo-image'
-import { LinearGradient } from 'expo-linear-gradient'
 import { StyleSheet, Text, View } from 'react-native'
 
 export default function IntroduceInfo({ course }: { course: Course }) {
   return (
     <View style={styles.container}>
       <Image style={styles.bgImage} source={{ uri: resolveImageUrl(course.image) }}></Image>
-      <LinearGradient
-        colors={['#f9f3f4', '#ece0c6ff', '#fbf3b0']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 0, y: 1 }}
-        style={styles.cover}
-      >
+      <View style={styles.cover}>
         <Text style={{ fontSize: 18, fontWeight: 500 }}>{course.name}</Text>
-        <View style={styles.titleInfo}>
+        <View style={styles.titleInfo} nativeBackgroundAndroid={}>
           <View>
             <Text>全{course.chaptersCount}回</Text>
             <Text style={{ marginTop: 4, color: '#999' }}>{course.createdAt}</Text>
@@ -30,7 +24,7 @@ export default function IntroduceInfo({ course }: { course: Course }) {
             </MaterialCommunityIcons>
           </View>
         </View>
-      </LinearGradient>
+      </View>
     </View>
   )
 }
@@ -56,6 +50,7 @@ const styles = StyleSheet.create({
     padding: 10,
     paddingTop: 20,
     paddingRight: 20,
+    backgroundImage: 'linear-gradient(to bottom, #f9f3f4, #ece0c6, #fbf3b0)',
   },
   titleInfo: {
     flexDirection: 'row',
