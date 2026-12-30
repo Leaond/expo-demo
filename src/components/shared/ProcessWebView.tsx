@@ -1,4 +1,4 @@
-import { Loading } from '@/components/shared/Loading'
+import Loading from '@/components/shared/Loading'
 import type { ComponentType } from 'react'
 import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'

@@ -1,12 +1,13 @@
 import { ActivityIndicator, StyleSheet, View } from 'react-native'
 
-export const Loading = () => {
+const Loading = () => {
   return (
     <View style={styles.container}>
       <ActivityIndicator size="large" />
     </View>
   )
 }
+export default Loading
 
 const styles = StyleSheet.create({
   container: {

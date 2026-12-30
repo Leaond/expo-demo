@@ -1,6 +1,6 @@
 import ListFooter from '@/components/shared/ListFooter'
-import { Loading } from '@/components/shared/Loading'
-import { NetworkError } from '@/components/shared/NetworkError'
+import Loading from '@/components/shared/Loading'
+import NetworkError from '@/components/shared/NetworkError'
 import NoData from '@/components/shared/NoData'
 import useLoadMore from '@/hooks/useLoadMore'
 import type { Article } from '@/types'

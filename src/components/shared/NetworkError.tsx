@@ -1,7 +1,7 @@
 import SimpleLineIcons from '@expo/vector-icons/SimpleLineIcons'
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 
-export const NetworkError = (props: any) => {
+const NetworkError = (props: any) => {
   const title: string = props.title || '抱歉，网络出现错误了！'
   const { onReload } = props
   return (
@@ -15,6 +15,7 @@ export const NetworkError = (props: any) => {
     </View>
   )
 }
+export default NetworkError
 
 const styles = StyleSheet.create({
   reload: {

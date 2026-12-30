@@ -1,6 +1,6 @@
 import AnimatedTabView from '@/components/shared/AnimatedTabView'
-import { Loading } from '@/components/shared/Loading'
-import { NetworkError } from '@/components/shared/NetworkError'
+import Loading from '@/components/shared/Loading'
+import NetworkError from '@/components/shared/NetworkError'
 import NoData from '@/components/shared/NoData'
 import VideoList from '@/components/videos/VideoList'
 import useReducerFetchData from '@/hooks/useReducerFetchData'
