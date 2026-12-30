@@ -1,45 +1,61 @@
+import type { QueryParams } from '@/utils/request'
 import { get } from '@/utils/request'
-import { useEffect, useState } from 'react'
-import type { ArticleListResponse } from '../types'
+import { useCallback, useEffect, useState } from 'react'
 
-const useFetchData = (url: string, params: {} = {}) => {
-  const [data, setData] = useState<ArticleListResponse['data'] | null>(null)
+/**
+ * 通用单接口数据请求：首屏加载、错误重试、下拉刷新。
+ * 通过泛型 TResponse 传入接口返回体（形如 { data: ... }），返回的 data 为 TResponse['data']，请求成功前为 null。
+ *
+ * @example
+ * const { data, loading, refreshing, error, onReload, onRefresh } =
+ *   useFetchData<CourseDetailResponse>(`/courses/${id}`)
+ */
+const useFetchData = <TResponse extends { data: unknown }>(url: string, params?: QueryParams) => {
+  type TData = TResponse['data']
+
+  const [data, setData] = useState<TData | null>(null)
   const [loading, setLoading] = useState(true)
+  const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState(false)
-  const [reloadTick, setReloadTick] = useState(0)
-  const reload = () => setReloadTick((tick) => tick + 1)
 
-  const fetchData = async () => {
-    setLoading(true) // 每次请求开始都置 true（翻页/刷新都算）
-    setError(false)
+  // params 通常是对象字面量，用序列化后的值做依赖，避免每次渲染都重复请求
+  const queryParams = params ?? {}
+  const paramsKey = JSON.stringify(queryParams)
+
+  const fetchData = useCallback(async () => {
     try {
-      const { data } = await get<ArticleListResponse>(url, params)
-      console.log('→→→→→→→→→→→→→→', data)
-      setData(data)
+      const response = await get<TResponse>(url, queryParams)
+      setError(false)
+      setData(response.data)
     } catch {
       setError(true)
     } finally {
       setLoading(false)
     }
-  }
+  }, [url, paramsKey])
 
-  const onReload = async () => {
+  const onReload = useCallback(() => {
     setLoading(true)
-    setError(false)
+    void fetchData()
+  }, [fetchData])
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true)
     await fetchData()
-  }
+    setRefreshing(false)
+  }, [fetchData])
 
   useEffect(() => {
-    fetchData()
-  }, [url, JSON.stringify(params), reloadTick])
+    void fetchData()
+  }, [fetchData])
 
   return {
     data,
     loading,
+    refreshing,
     error,
-    setData,
     onReload,
-    reload,
+    onRefresh,
   }
 }
 export default useFetchData
