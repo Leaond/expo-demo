@@ -21,6 +21,7 @@ export interface Course {
   chaptersCount: number
   category: CourseCategory
   user: CourseUser
+  createdAt: string
 }
 
 export interface CourseListResponse {
@@ -68,5 +69,24 @@ export interface CategoriesResponse {
   message: string
   data: {
     categories: CourseCategory[]
+  }
+}
+
+export interface ChaptersResponse {
+  id: number
+  title: string
+  rank: number
+  createdAt: string
+}
+
+/** 课程详情接口 GET /courses/:id 的返回体 */
+export interface CourseDetailResponse {
+  status: boolean
+  message: string
+  data: {
+    course: Course
+    category: CourseCategory
+    user: CourseUser
+    chapters: ChaptersResponse[]
   }
 }
