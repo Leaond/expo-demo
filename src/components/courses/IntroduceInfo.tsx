@@ -10,7 +10,7 @@ export default function IntroduceInfo({ course }: { course: Course }) {
       <Image style={styles.bgImage} source={{ uri: resolveImageUrl(course.image) }}></Image>
       <View style={styles.cover}>
         <Text style={{ fontSize: 18, fontWeight: 500 }}>{course.name}</Text>
-        <View style={styles.titleInfo} nativeBackgroundAndroid={}>
+        <View style={styles.titleInfo}>
           <View>
             <Text>全{course.chaptersCount}回</Text>
             <Text style={{ marginTop: 4, color: '#999' }}>{course.createdAt}</Text>

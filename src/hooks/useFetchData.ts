@@ -26,6 +26,7 @@ const useFetchData = <TResponse extends { data: unknown }>(url: string, params?:
     try {
       const response = await get<TResponse>(url, queryParams)
       setError(false)
+      console.log('response.data→→→→→→→→→→→→→→', response.data)
       setData(response.data)
     } catch {
       setError(true)

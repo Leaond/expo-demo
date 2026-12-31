@@ -4,12 +4,10 @@ import NetworkError from '@/components/shared/NetworkError'
 import NoData from '@/components/shared/NoData'
 import useLoadMore from '@/hooks/useLoadMore'
 import type { Course } from '@/types'
-import { resolveImageUrl } from '@/utils'
-import { Image } from 'expo-image'
-import { Link } from 'expo-router'
-import { memo, useMemo } from 'react'
+import { useMemo } from 'react'
 import type { ListRenderItem } from 'react-native'
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native'
+import { FlatList, StyleSheet, View } from 'react-native'
+import CourseItem from '../courses/CourseItem'
 
 const LIMIT = 10
 
@@ -62,41 +60,6 @@ export default function VideoList(props: { categoryId: string }) {
   )
 }
 
-const CourseItem = memo(function CourseItem({ course }: { course: Course }) {
-  return (
-    <Link asChild href={{ pathname: '/courses/[id]', params: { id: String(course.id) } }}>
-      {/* Link asChild 的 Slot 会把子元素函数形式的 style 展开成空对象，卡片布局样式放到内层 View 上 */}
-      <Pressable>
-        {({ pressed }) => (
-          <View style={[styles.item, pressed ? styles.itemPressed : undefined]}>
-            <Image
-              source={{ uri: resolveImageUrl(course.image) }}
-              style={styles.image}
-              contentFit="cover"
-            />
-            <View style={styles.info}>
-              <Text style={styles.name} numberOfLines={2}>
-                {course.name}
-              </Text>
-              <View style={styles.meta}>
-                <View style={styles.badge}>
-                  <Text style={styles.badgeText}>全{course.chaptersCount}回</Text>
-                </View>
-                <Text style={styles.category} numberOfLines={1}>
-                  {course.category.name}
-                </Text>
-              </View>
-              <Text style={styles.teacher} numberOfLines={1}>
-                {course.user.nickname} · {course.user.company}
-              </Text>
-            </View>
-          </View>
-        )}
-      </Pressable>
-    </Link>
-  )
-})
-
 const renderCourse: ListRenderItem<Course> = ({ item }) => <CourseItem course={item} />
 
 const keyExtractor = (item: Course) => String(item.id)
@@ -133,53 +96,6 @@ const styles = StyleSheet.create({
   },
   listContent: {
     flexGrow: 1, // 内容不足一屏时，内容容器也撑满可视区，NoData 的 flex:1 才有空间可居中
-  },
-  item: {
-    flexDirection: 'row',
-    padding: 12,
-    gap: 12,
-  },
-  itemPressed: {
-    opacity: 0.6,
-  },
-  image: {
-    width: 130,
-    height: 80,
-    borderRadius: 6,
-    backgroundColor: '#f2f2f2',
-  },
-  info: {
-    flex: 1,
-    justifyContent: 'space-between',
-  },
-  name: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#222',
-  },
-  meta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  badge: {
-    backgroundColor: '#1f99b0',
-    borderRadius: 3,
-    paddingHorizontal: 4,
-    paddingVertical: 1,
-  },
-  badgeText: {
-    fontSize: 10,
-    color: '#fff',
-  },
-  category: {
-    flex: 1,
-    fontSize: 12,
-    color: '#777',
-  },
-  teacher: {
-    fontSize: 12,
-    color: '#999',
   },
   separator: {
     height: 1,

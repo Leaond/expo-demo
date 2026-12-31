@@ -1,10 +1,11 @@
 // 动态路由文件
 import useFetchData from '@/hooks/useFetchData'
-import type { ChaptersResponse, CourseDetailResponse } from '@/types/index'
-import { Image } from 'expo-image'
+import type { CourseDetailResponse } from '@/types/index'
 import { useLocalSearchParams } from 'expo-router'
-import { FlatList, StyleSheet, Text, View } from 'react-native'
+import { FlatList, StyleSheet } from 'react-native'
 
+import CourseDetail from '@/components/courses/CourseDetail'
+import CourseItem from '@/components/courses/CourseItem'
 import IntroduceInfo from '@/components/courses/IntroduceInfo'
 import Loading from '@/components/shared/Loading'
 import NetworkError from '@/components/shared/NetworkError'
@@ -25,37 +26,15 @@ export default function Course() {
     return <NetworkError onReload={onReload} />
   }
 
-  const FooterComponent = () => {
-    return (
-      <View>
-        <Text>课程概要</Text>
-      </View>
-    )
-  }
-  const RenderItem = ({ item }: { item: ChaptersResponse }) => {
-    return (
-      <View>
-        <View>
-          <Text>{item.title}</Text>
-          <Text>{item.createdAt}</Text>
-        </View>
-        <View>
-          <Image></Image>
-          <Text>第{item.rank}章</Text>
-        </View>
-      </View>
-    )
-  }
-
   return (
     <FlatList
       style={styles.container}
       contentContainerStyle={styles.contentContainerStyle}
       data={chapters}
       keyExtractor={(item) => String(item.id)}
-      renderItem={({ item }) => <RenderItem item={item} />}
+      renderItem={({ item }) => <CourseItem item={item} />}
       ListHeaderComponent={() => <IntroduceInfo course={data.course} />}
-      ListFooterComponent={() => <FooterComponent />}
+      ListFooterComponent={() => <CourseDetail course={data.course} />}
       refreshing={refreshing}
       onRefresh={onRefresh}
     />

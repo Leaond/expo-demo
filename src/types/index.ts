@@ -22,6 +22,7 @@ export interface Course {
   category: CourseCategory
   user: CourseUser
   createdAt: string
+  content: string
 }
 
 export interface CourseListResponse {
